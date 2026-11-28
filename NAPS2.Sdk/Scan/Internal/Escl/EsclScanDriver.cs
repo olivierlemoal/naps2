@@ -546,13 +546,17 @@ internal class EsclScanDriver : IScanDriver
 
         var width = (int) Math.Round(options.PageSize!.WidthInInches * 300);
         var height = (int) Math.Round(options.PageSize!.HeightInInches * 300);
+        int? xOffset = options.PageOffsetX is { } offX ? (int) Math.Round(offX / 25.4m * 300) : null;
+        int yOffset = options.PageOffsetY is { } offY ? (int) Math.Round(offY / 25.4m * 300) : 0;
         if (inputCaps.MaxWidth is > 0)
         {
-            width = Math.Min(width, inputCaps.MaxWidth.Value);
+            xOffset = xOffset?.Clamp(0, inputCaps.MaxWidth.Value);
+            width = Math.Min(width, inputCaps.MaxWidth.Value - (xOffset ?? 0));
         }
         if (inputCaps.MaxHeight is > 0)
         {
-            height = Math.Min(height, inputCaps.MaxHeight.Value);
+            yOffset = yOffset.Clamp(0, inputCaps.MaxHeight.Value);
+            height = Math.Min(height, inputCaps.MaxHeight.Value - yOffset);
         }
 
         var contentType = ContentTypes.JPEG;
@@ -573,12 +577,13 @@ internal class EsclScanDriver : IScanDriver
             InputSource = inputSource,
             Duplex = duplex,
             DocumentFormat = contentType,
-            XOffset = options.PageAlign switch
+            XOffset = xOffset ?? options.PageAlign switch
             {
                 HorizontalAlign.Left => inputCaps.MaxWidth is > 0 ? inputCaps.MaxWidth.Value - width : 0,
                 HorizontalAlign.Center => inputCaps.MaxWidth is > 0 ? (inputCaps.MaxWidth.Value - width) / 2 : 0,
                 _ => 0
             },
+            YOffset = yOffset,
             CompressionFactor = caps.CompressionFactorSupport is { Min: 0, Max: 100, Step: 1 } ? options.Quality : null
             // TODO: Brightness/contrast, etc.
         };

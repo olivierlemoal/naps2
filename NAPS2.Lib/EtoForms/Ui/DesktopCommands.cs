@@ -50,6 +50,11 @@ public class DesktopCommands : IDisposable
             Text = UiStrings.BatchScan,
             IconName = "application_cascade"
         };
+        ScanArea = new ActionCommand(desktopSubFormController.ShowScanAreaForm)
+        {
+            Text = UiStrings.ScanArea,
+            IconName = "transform_crop"
+        };
         ScannerSharing = new ActionCommand(desktopSubFormController.ShowScannerSharingForm)
         {
             Text = UiStrings.ScannerSharing,
@@ -454,6 +459,7 @@ public class DesktopCommands : IDisposable
     public ActionCommand Scan { get; set; }
     public ActionCommand NewProfile { get; set; }
     public ActionCommand BatchScan { get; set; }
+    public ActionCommand ScanArea { get; set; }
     public ActionCommand ScannerSharing { get; set; }
     public ActionCommand Profiles { get; set; }
     public ActionCommand Ocr { get; set; }

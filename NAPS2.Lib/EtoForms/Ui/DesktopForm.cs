@@ -336,6 +336,7 @@ public abstract class DesktopForm : EtoFormBase
                 .Separator()
                 .Append(Commands.NewProfile)
                 .Append(Commands.BatchScan)
+                .Append(Commands.ScanArea)
                 .Append(Config.Get(c => c.DisableScannerSharing) ? null : Commands.ScannerSharing));
         if (ShowButton(ToolbarButtons.Profiles))
             CreateToolbarButton(Commands.Profiles);

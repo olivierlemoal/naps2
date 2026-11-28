@@ -426,16 +426,29 @@ internal class SaneScanDriver : IScanDriver
         if (scanAreaController.CanSetArea)
         {
             var (minX, minY, maxX, maxY) = scanAreaController.GetBounds();
-            var width = Math.Min((double) options.PageSize!.WidthInMm, maxX - minX);
-            var height = Math.Min((double) options.PageSize.HeightInMm, maxY - minY);
-            var deltaX = maxX - minX - width;
-            var offsetX = options.PageAlign switch
+            double offsetX, offsetY;
+            double width, height;
+            if (options.PageOffsetX != null || options.PageOffsetY != null)
             {
-                HorizontalAlign.Left => deltaX,
-                HorizontalAlign.Center => deltaX / 2,
-                _ => 0
-            };
-            scanAreaController.SetArea(minX + offsetX, minY, minX + offsetX + width, minY + height);
+                offsetX = ((double) (options.PageOffsetX ?? 0)).Clamp(0, maxX - minX);
+                offsetY = ((double) (options.PageOffsetY ?? 0)).Clamp(0, maxY - minY);
+                width = Math.Min((double) options.PageSize!.WidthInMm, maxX - minX - offsetX);
+                height = Math.Min((double) options.PageSize.HeightInMm, maxY - minY - offsetY);
+            }
+            else
+            {
+                width = Math.Min((double) options.PageSize!.WidthInMm, maxX - minX);
+                height = Math.Min((double) options.PageSize.HeightInMm, maxY - minY);
+                var deltaX = maxX - minX - width;
+                offsetX = options.PageAlign switch
+                {
+                    HorizontalAlign.Left => deltaX,
+                    HorizontalAlign.Center => deltaX / 2,
+                    _ => 0
+                };
+                offsetY = 0;
+            }
+            scanAreaController.SetArea(minX + offsetX, minY + offsetY, minX + offsetX + width, minY + offsetY + height);
         }
 
         foreach (var kvp in options.KeyValueOptions)
