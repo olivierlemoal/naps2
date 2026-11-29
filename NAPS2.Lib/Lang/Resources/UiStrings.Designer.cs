@@ -2283,6 +2283,42 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string ScanArea {
+            get {
+                return ResourceManager.GetString("ScanArea", resourceCulture);
+            }
+        }
+        
+        internal static string ScanAreaFormTitle {
+            get {
+                return ResourceManager.GetString("ScanAreaFormTitle", resourceCulture);
+            }
+        }
+        
+        internal static string ScanAreaHelp {
+            get {
+                return ResourceManager.GetString("ScanAreaHelp", resourceCulture);
+            }
+        }
+        
+        internal static string ScanAreaSize {
+            get {
+                return ResourceManager.GetString("ScanAreaSize", resourceCulture);
+            }
+        }
+        
+        internal static string ScanAreaUnsupportedDriver {
+            get {
+                return ResourceManager.GetString("ScanAreaUnsupportedDriver", resourceCulture);
+            }
+        }
+        
+        internal static string ScanSelection {
+            get {
+                return ResourceManager.GetString("ScanSelection", resourceCulture);
+            }
+        }
+        
         internal static string ScanConfig {
             get {
                 return ResourceManager.GetString("ScanConfig", resourceCulture);

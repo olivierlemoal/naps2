@@ -318,14 +318,43 @@ internal class ScanPerformer : IScanPerformer
             PageSize = null // Set after
         };
 
-        var pageDimensions = scanProfile.PageSize.PageDimensions() ?? scanProfile.CustomPageSize;
-        if (pageDimensions == null)
+        if (scanParams.Area is { } area)
         {
-            throw new ArgumentException("No page size specified");
+            options.PaperSource = PaperSource.Flatbed;
+            options.PageSize = new PageSize(area.Width, area.Height, PageSizeUnit.Millimetre);
+            options.PageOffsetX = area.X;
+            options.PageOffsetY = area.Y;
+            options.AutoCrop = false;
+            options.CropToPageSize = false;
+            options.StretchToPageSize = false;
+        }
+        else
+        {
+            var pageDimensions = scanProfile.PageSize.PageDimensions() ?? scanProfile.CustomPageSize;
+            if (pageDimensions == null)
+            {
+                throw new ArgumentException("No page size specified");
+            }
+
+            options.PageSize =
+                new PageSize(pageDimensions.Width, pageDimensions.Height, (PageSizeUnit) pageDimensions.Unit);
         }
 
-        options.PageSize =
-            new PageSize(pageDimensions.Width, pageDimensions.Height, (PageSizeUnit) pageDimensions.Unit);
+        if (scanParams.Dpi is { } dpi)
+        {
+            options.Dpi = dpi;
+        }
+
+        if (scanParams.SkipPostProcessing)
+        {
+            options.AutoDeskew = false;
+            options.AutoCrop = false;
+            options.CorrectionMode = CorrectionMode.None;
+            options.RotateDegrees = 0;
+            options.ExcludeBlankPages = false;
+            options.ScaleRatio = 1;
+            options.FlipDuplexedPages = false;
+        }
 
         return options;
     }

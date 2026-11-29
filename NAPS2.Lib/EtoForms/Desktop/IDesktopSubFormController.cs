@@ -18,6 +18,7 @@ public interface IDesktopSubFormController
     void ShowProfilesForm();
     void ShowOcrForm();
     void ShowBatchScanForm();
+    void ShowScanAreaForm();
     void ShowScannerSharingForm();
     void ShowPreview();
     void ShowPreviewPane();

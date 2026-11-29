@@ -118,6 +118,12 @@ public class DesktopSubFormController : IDesktopSubFormController
         form.ShowModal();
     }
 
+    public void ShowScanAreaForm()
+    {
+        var form = _formFactory.Create<ScanAreaForm>();
+        form.ShowModal();
+    }
+
     public void ShowScannerSharingForm()
     {
         var form = _formFactory.Create<ScannerSharingForm>();

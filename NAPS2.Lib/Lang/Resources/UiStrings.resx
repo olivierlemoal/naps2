@@ -1257,6 +1257,24 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   <data name="ScanChangesDefaultProfile" xml:space="preserve">
     <value>"Scan" menu changes default profile</value>
   </data>
+  <data name="ScanArea" xml:space="preserve">
+    <value>Scan Area</value>
+  </data>
+  <data name="ScanAreaFormTitle" xml:space="preserve">
+    <value>Scan Area</value>
+  </data>
+  <data name="ScanAreaHelp" xml:space="preserve">
+    <value>Click Preview, then drag on the image to select the area to scan.</value>
+  </data>
+  <data name="ScanAreaSize" xml:space="preserve">
+    <value>{0} x {1} mm ({2} x {3} px)</value>
+  </data>
+  <data name="ScanAreaUnsupportedDriver" xml:space="preserve">
+    <value>Scanning a selected area isn't supported with the {0} driver.</value>
+  </data>
+  <data name="ScanSelection" xml:space="preserve">
+    <value>Scan Selection</value>
+  </data>
   <data name="ScanConfig" xml:space="preserve">
     <value>Scan Configuration</value>
   </data>

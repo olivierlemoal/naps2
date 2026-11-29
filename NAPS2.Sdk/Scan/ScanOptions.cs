@@ -97,6 +97,18 @@ public class ScanOptions
 
     public HorizontalAlign PageAlign { get; set; }
 
+    /// <summary>
+    /// The horizontal offset in millimetres of the scan area from the left edge of the scanner's maximum area. If set,
+    /// PageAlign is ignored. Only supported by the SANE and ESCL drivers.
+    /// </summary>
+    public decimal? PageOffsetX { get; set; }
+
+    /// <summary>
+    /// The vertical offset in millimetres of the scan area from the top edge of the scanner's maximum area. Only
+    /// supported by the SANE and ESCL drivers.
+    /// </summary>
+    public decimal? PageOffsetY { get; set; }
+
     // TODO: Consider removing this option and doing it by default
     public bool BrightnessContrastAfterScan { get; set; }
 

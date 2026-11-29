@@ -171,7 +171,8 @@ public class MacDesktopForm : DesktopForm
                     .Dynamic(_scanMenuCommands)
                     .Separator()
                     .Append(Commands.NewProfile)
-                    .Append(Commands.BatchScan)),
+                    .Append(Commands.BatchScan)
+                    .Append(Commands.ScanArea)),
                 CreateSubMenu(Commands.ImageMenu, new MenuProvider()
                     .Append(Commands.View)
                     .Dynamic(_viewInNewWindowCommands)
