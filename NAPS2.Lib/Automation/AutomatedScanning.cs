@@ -31,6 +31,8 @@ internal class AutomatedScanning
     private readonly ScanningContext _scanningContext;
     private readonly IScanBridgeFactory _scanBridgeFactory;
     private readonly NameManager _nameManager;
+    private readonly WriteAccessManager _writeAccessManager;
+    private readonly ISandboxBackend _sandboxBackend;
 
     private readonly ConsoleOutput _output;
     private readonly AutomatedScanningOptions _options;
@@ -50,7 +52,8 @@ internal class AutomatedScanning
         FileImporter fileImporter, IOperationFactory operationFactory,
         TesseractLanguageManager tesseractLanguageManager, IFormFactory formFactory, Naps2Config config,
         IProfileManager profileManager, RecoveryStorageManager recoveryStorageManager, ScanningContext scanningContext,
-        IScanBridgeFactory scanBridgeFactory, NameManager nameManager)
+        IScanBridgeFactory scanBridgeFactory, NameManager nameManager, WriteAccessManager writeAccessManager,
+        ISandboxBackend sandboxBackend)
     {
         _output = output;
         _options = options;
@@ -68,6 +71,8 @@ internal class AutomatedScanning
         _scanningContext = scanningContext;
         _scanBridgeFactory = scanBridgeFactory;
         _nameManager = nameManager;
+        _writeAccessManager = writeAccessManager;
+        _sandboxBackend = sandboxBackend;
     }
 
     public IEnumerable<ProcessedImage> AllImages => _scanList.SelectMany(x => x);
@@ -118,6 +123,16 @@ internal class AutomatedScanning
             {
                 await ListDevices();
                 return;
+            }
+
+            if (_options.OutputPath != null)
+            {
+                if (!_writeAccessManager.EnsureWriteAccess(_options.OutputPath, out var accessPath,
+                        WriteAccessContext.RequireDirectory))
+                {
+                    return;
+                }
+                _options.OutputPath = accessPath;
             }
 
             if (!PreCheckOverwriteFile())
@@ -353,7 +368,7 @@ internal class AutomatedScanning
             && File.Exists(subPath)
             && !_options.ForceOverwrite)
         {
-            _errorOutput.DisplayError(string.Format(ConsoleResources.FileAlreadyExists, Path.GetFullPath(subPath)));
+            _errorOutput.DisplayError(string.Format(ConsoleResources.FileAlreadyExists, GetDisplayPath(subPath)));
             return false;
         }
         return true;
@@ -369,17 +384,17 @@ internal class AutomatedScanning
         {
             i++;
             var scan = new List<ProcessedImage>();
+            var importParams = new ImportParams
+            {
+                Slice = Slice.Parse(filePath, out string actualPath),
+                BarcodeDetectionOptions =
+                {
+                    DetectBarcodes = _options.SplitPatchT,
+                    PatchTOnly = true
+                }
+            };
             try
             {
-                var importParams = new ImportParams
-                {
-                    Slice = Slice.Parse(filePath, out string actualPath),
-                    BarcodeDetectionOptions =
-                    {
-                        DetectBarcodes = _options.SplitPatchT,
-                        PatchTOnly = true
-                    }
-                };
                 await foreach (var image in _fileImporter.Import(actualPath, importParams, _cts.Token))
                 {
                     scan.Add(PostProcessImportedImage(image));
@@ -388,8 +403,10 @@ internal class AutomatedScanning
             }
             catch (Exception ex)
             {
-                Log.ErrorException(string.Format(ConsoleResources.ErrorImporting, filePath), ex);
-                _errorOutput.DisplayError(string.Format(ConsoleResources.ErrorImporting, filePath));
+                var errorMessage = string.Format(ConsoleResources.ErrorImporting, GetDisplayPath(actualPath));
+                Log.ErrorException(errorMessage, ex);
+                _errorOutput.DisplayError(errorMessage);
+                DisplayFileAccessHint(actualPath);
                 // TODO: Should we keep these images?
                 foreach (var image in scan)
                 {
@@ -583,6 +600,7 @@ internal class AutomatedScanning
             catch (Exception ex)
             {
                 _errorOutput.DisplayError(ConsoleResources.CouldntLoadEncryptionConfig, ex);
+                DisplayFileAccessHint(_options.EncryptConfig!);
                 return false;
             }
         }
@@ -613,6 +631,20 @@ internal class AutomatedScanning
         }
     }
 
+    private string GetDisplayPath(string path) => _sandboxBackend.GetHostPath(Path.GetFullPath(path));
+
+    private void DisplayFileAccessHint(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        if (!_sandboxBackend.IsEnabled || File.Exists(fullPath))
+        {
+            return;
+        }
+        var command = _sandboxBackend.GetGrantAccessCommand(_sandboxBackend.GetHostPath(fullPath));
+        _errorOutput.DisplayError(ConsoleResources.MayNotHaveFileAccess + Environment.NewLine +
+                                  string.Format(ConsoleResources.GrantAccessCommand, command));
+    }
+
     private bool IsPdfFile(string? path)
     {
         if (path == null) return false;
@@ -623,7 +655,7 @@ internal class AutomatedScanning
     {
         var path = _nameManager.Get(_options.OutputPath!, _nameContext);
         await DoExportToImageFiles(_options.OutputPath!);
-        OutputVerbose(ConsoleResources.FinishedSavingImages, Path.GetFullPath(path));
+        OutputVerbose(ConsoleResources.FinishedSavingImages, GetDisplayPath(path));
     }
 
     private async Task DoExportToImageFiles(string outputPath)
@@ -747,7 +779,7 @@ internal class AutomatedScanning
             _actualOutputPaths.Add(actualPath);
             if (!email)
             {
-                OutputVerbose(ConsoleResources.SuccessfullySavedPdf, actualPath);
+                OutputVerbose(ConsoleResources.SuccessfullySavedPdf, GetDisplayPath(actualPath));
             }
         }
         return true;
